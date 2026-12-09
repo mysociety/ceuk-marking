@@ -791,7 +791,9 @@ def get_all_question_data(scoring, marking_session=None, response_type="Audit"):
             "question__number",
             "question__number_part",
         )
-        .select_related("question", "question__section", "authority")
+        .select_related(
+            "question", "question__section", "authority", "option", "response_type"
+        )
     )
 
     answers = [
