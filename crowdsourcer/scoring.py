@@ -284,13 +284,21 @@ def get_score_based_exceptions(section, council, session, response_type):
                 if council in exception["councils_excluded"]:
                     continue
 
-            if r and r.option.description == exception["answer"]:
-                for question in exception["ignore"]:
-                    q = Question.get_question_from_number_and_part(
-                        question, section, session
-                    )
-                    if q and r.authority.questiongroup in q.questiongroup.all():
-                        all_exceptions.append(question)
+            if r:
+                response_is_exception = False
+                if r.question.question_type in ["multiple_choice"]:
+                    if r.multi_option.filter(description=exception["answer"]).exists():
+                        response_is_exception = True
+                elif r.option.description == exception["answer"]:
+                    response_is_exception = True
+
+                if response_is_exception:
+                    for question in exception["ignore"]:
+                        q = Question.get_question_from_number_and_part(
+                            question, section, session
+                        )
+                        if q and r.authority.questiongroup in q.questiongroup.all():
+                            all_exceptions.append(question)
 
     return all_exceptions
 
