@@ -243,7 +243,9 @@ class PublicAuthority(models.Model):
         types = {}
         control = {}
 
-        for a in cls.objects.filter(do_not_mark=False).all():
+        for a in (
+            cls.objects.filter(do_not_mark=False).select_related("questiongroup").all()
+        ):
             gss_map[a.name] = a.unique_id
             groups[a.name] = a.questiongroup.description
             countries[a.name] = a.country
