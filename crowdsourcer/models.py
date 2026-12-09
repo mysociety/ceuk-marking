@@ -460,7 +460,9 @@ class Response(models.Model):
             args["question__number_part"] = question_part
 
         try:
-            r = cls.objects.get(**args)
+            r = cls.objects.select_related(
+                "option", "question", "authority", "authority__questiongroup"
+            ).get(**args)
         except Response.DoesNotExist:
             r = None
         except Response.MultipleObjectsReturned:
