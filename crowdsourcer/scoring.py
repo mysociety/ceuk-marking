@@ -263,8 +263,26 @@ def update_with_housing_exceptions(exceptions, session):
     return exceptions
 
 
+@cache
+def get_question(question, section, session):
+    return Question.get_question_from_number_and_part(question, section, session)
+
+
+@cache
+def get_question_question_groups(question):
+    return question.questiongroup.all()
+
+
+score_based_exceptions = {}
+
+
 def get_score_based_exceptions(section, council, session, response_type):
     config_exceptions = get_exceptions(session)
+
+    key = f"{section.title}_{council}_{session.label}_{response_type}"
+
+    if score_based_exceptions.get(key):
+        return score_based_exceptions[key]
 
     all_exceptions = []
     if config_exceptions.get("answer_exceptions") and config_exceptions[
@@ -294,12 +312,15 @@ def get_score_based_exceptions(section, council, session, response_type):
 
                 if response_is_exception:
                     for question in exception["ignore"]:
-                        q = Question.get_question_from_number_and_part(
-                            question, section, session
-                        )
-                        if q and r.authority.questiongroup in q.questiongroup.all():
+                        q = get_question(question, section, session)
+                        if (
+                            q
+                            and r.authority.questiongroup
+                            in get_question_question_groups(q)
+                        ):
                             all_exceptions.append(question)
 
+    score_based_exceptions[key] = all_exceptions
     return all_exceptions
 
 
