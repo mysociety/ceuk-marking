@@ -20,6 +20,14 @@
 </p>
 
 <p>
+{% if check_answers_only %}
+        <a href="">Show with all differences</a>
+    {% else %}
+        <a href="?check_answers_only=1">Show only with answer differences</a>
+    {% endif %}
+</p>
+
+<p>
     <small>NB: This does not check for missing answers.</small>
 </p>
 

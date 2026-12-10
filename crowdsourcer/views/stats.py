@@ -1242,6 +1242,8 @@ class CheckAutomaticPointsView(StatsUserTestMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         bad_responses = defaultdict(dict)
 
+        check_answers_only = self.request.GET.get("check_answers_only", 0) == "1"
+
         self.conf = self.get_config()
 
         points = self.get_points_file()
@@ -1348,12 +1350,18 @@ class CheckAutomaticPointsView(StatsUserTestMixin, TemplateView):
                     if not pd.isna(point[self.cols["evidence"]]):
                         evidence = point[self.cols["evidence"]]
 
-                    if (
+                    bad_response = False
+                    if check_answers_only and r.option.description != past_answer:
+                        bad_response = True
+                    elif (
                         r.option.description != past_answer
-                        or r.page_number != page_number
-                        or r.public_notes != public_notes
-                        or r.evidence != evidence
+                        or r.page_number != point["page no"]
+                        or r.public_notes != point["evidence link"]
+                        or r.evidence != point["evidence notes"]
                     ):
+                        bad_response = True
+
+                    if bad_response:
                         bad_response = {
                             "saved": r,
                             "expected": {
@@ -1369,12 +1377,21 @@ class CheckAutomaticPointsView(StatsUserTestMixin, TemplateView):
                         point[self.cols["answer"]], question, answer_map
                     )
 
-                    if (
+                    answer = answer.strip()
+
+                    bad_response = False
+                    if check_answers_only:
+                        if r.option.description != answer:
+                            bad_response = True
+                    elif (
                         r.option.description != answer
                         or r.page_number != point["page no"]
                         or r.public_notes != point["evidence link"]
                         or r.evidence != point["evidence notes"]
                     ):
+                        bad_response = True
+
+                    if bad_response:
                         bad_response = {
                             "saved": r,
                             "expected": {
@@ -1390,6 +1407,7 @@ class CheckAutomaticPointsView(StatsUserTestMixin, TemplateView):
                 question.number_and_part
             ] = bad_q_responses
 
+        context["check_answers_only"] = check_answers_only
         context["bad_responses"] = dict(bad_responses)
 
         return context
