@@ -325,6 +325,7 @@ class Command(BaseCommand):
                         )
 
                     if value:
+                        value = self.council_map.get(value, value)
                         gss = self.get_gss_code_for_council(value)
                         if gss is not None:
                             args = {"unique_id": gss}
@@ -559,6 +560,7 @@ class Command(BaseCommand):
             config = json.load(conf_file)
 
         self.completed = config.get("completed", {})
+        self.council_map = config.get("council_map", {})
         self.sheets = config["sheets"]
         self.ca_sheets = config["ca_sheets"]
 
