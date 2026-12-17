@@ -210,6 +210,8 @@ class Command(BaseCommand):
     def get_score(self, q, row, details, authority):
         q_type = details.get("type", "")
         score = row[details["score_col"]]
+        if isinstance(score, str):
+            score = score.strip()
 
         if type(score) is str:
             match = re.match(r"\"?(\d) out of \d", score)
